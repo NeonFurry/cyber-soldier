@@ -25,6 +25,17 @@ local nvRetry = 0
 local nvCfg = Cyber.NV or {}
 local nvBrightCvar = CreateClientConVar("cyber_nv_brightness", tostring(nvCfg.Brightness or 0.9), true, false)
 local nvBrightDone
+-- Свет — отдельная сущность, она переживает перезагрузку Lua, поэтому после
+-- refresh остаётся висеть там, где игрок стоял. Ищем такие по имени и убираем.
+pcall(function()
+	for _, e in ipairs(ents.FindByClass("projectedtexture")) do
+		if e.GetName and e:GetName() == "cyber_nv_light" then e:Remove() end
+	end
+end)
+hook.Add("ShutDown", "Cyber_NVGOff", function()
+	if IsValid(nvLight) then nvLight:Remove() end
+	nvLight = nil
+end)
 local arcwBarsOff = false
 local arcwMinimalOff = false
 local function setNV(on)
@@ -51,6 +62,7 @@ end
 	light:SetBrightness(math.Clamp(nvBrightCvar:GetFloat(), 0.2, 4))
 	light:SetColor(Color(150, 255, 170))
 	light:SetEnableShadows(false)
+	light:SetName("cyber_nv_light")
 	nvLight = light
 	nvBrightDone = nil
 end
