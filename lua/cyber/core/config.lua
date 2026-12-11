@@ -26,7 +26,9 @@ Cyber.StepLength = 90
 -- cyber_nv_brightness прямо в игре.
 -- Ambient — слабая подсветка всего кадра: поднимает чёрный, чтобы в темноте
 -- читались контуры и детали, не делая пятно фонаря ярким.
-Cyber.NV = { Brightness = 0.1, Ambient = 10, FarZ = 8000, FOV = 120 }
+-- Tint — сила зелёной тонировки. Конвары: cyber_nv_brightness, cyber_nv_fov,
+-- cyber_nv_range, cyber_nv_ambient, cyber_nv_tint; сброс — cyber_nv_reset.
+Cyber.NV = { Brightness = 0.1, Ambient = 10, Tint = 22, FarZ = 8000, FOV = 120 }
 
 -- Способности: включаются и выключаются клавишей.
 -- Cooldown — пауза после выключения; Range — дальность скана в юнитах.

@@ -124,6 +124,11 @@
 `cyber_hack`, `cyber_recycle`, `cyber_station`, `cyber_upgrade`, `cyber_respec`,
 `cyber_overload`, `cyber_filter`, `cyber_servo_test`.
 
+Ночное видение настраивается конварами: `cyber_nv_brightness` (яркость пятна),
+`cyber_nv_range` (дальность), `cyber_nv_fov` (угол), `cyber_nv_ambient`
+(подсветка чёрного), `cyber_nv_tint` (зелёная тонировка). Сброс к конфигу —
+`cyber_nv_reset`, уборка зависшего света — `cyber_nv_clear`.
+
 ---
 
 ## ▸ Настройка

@@ -20,11 +20,34 @@ local bootStart, bootUntil = 0, 0
 local nvOn = false
 local nvLight
 local nvRetry = 0
--- Яркость ночного видения вынесена в конвар: засветка зависит от карты и
--- настроек HDR, подбирать удобнее вживую.
+-- Ночное видение целиком настраивается конварами: засветка зависит от карты
+-- и настроек HDR, подбирать удобнее вживую.
 local nvCfg = Cyber.NV or {}
-local nvBrightCvar = CreateClientConVar("cyber_nv_brightness", tostring(nvCfg.Brightness or 0.9), true, false)
-local nvBrightDone
+CreateClientConVar("cyber_nv_brightness", tostring(nvCfg.Brightness or 0.1), true, false)
+CreateClientConVar("cyber_nv_fov", tostring(nvCfg.FOV or 120), true, false)
+CreateClientConVar("cyber_nv_range", tostring(nvCfg.FarZ or 8000), true, false)
+CreateClientConVar("cyber_nv_ambient", tostring(nvCfg.Ambient or 10), true, false)
+CreateClientConVar("cyber_nv_tint", tostring(nvCfg.Tint or 22), true, false)
+local nvCache = {}
+
+local function nvApply(light)
+	local b = math.Clamp(GetConVar("cyber_nv_brightness"):GetFloat(), 0.02, 4)
+	local f = math.Clamp(GetConVar("cyber_nv_fov"):GetFloat(), 20, 170)
+	local r = math.Clamp(GetConVar("cyber_nv_range"):GetFloat(), 200, 12000)
+	if nvCache.b ~= b then light:SetBrightness(b); nvCache.b = b end
+	if nvCache.f ~= f then light:SetFOV(f); nvCache.f = f end
+	if nvCache.r ~= r then light:SetFarZ(r); nvCache.r = r end
+end
+
+-- Возврат к значениям из config.lua, если ручная подстройка зашла в тупик.
+concommand.Add("cyber_nv_reset", function()
+	local d = { brightness = nvCfg.Brightness or 0.1, fov = nvCfg.FOV or 120,
+		range = nvCfg.FarZ or 8000, ambient = nvCfg.Ambient or 10, tint = nvCfg.Tint or 22 }
+	for k, v in pairs(d) do
+		RunConsoleCommand("cyber_nv_" .. k, tostring(v))
+	end
+	print("[cyber] ночное видение: значения из config.lua")
+end)
 -- У ProjectedTexture нет SetName, поэтому «свой» свет по имени не найти.
 -- При перезагрузке Lua сущность остаётся в мире; штатно её гасит ShutDown,
 -- а если скрипт перезагружали в обход него — есть команда cyber_nv_clear.
@@ -60,13 +83,11 @@ end
 return 
 end
 	light:SetTexture("effects/flashlight001")
-	light:SetFarZ(nvCfg.FarZ or 2600)
-	light:SetFOV(nvCfg.FOV or 120)
-	light:SetBrightness(math.Clamp(nvBrightCvar:GetFloat(), 0.02, 4))
 	light:SetColor(Color(150, 255, 170))
 	light:SetEnableShadows(false)
+	nvCache = {}
+	nvApply(light)
 	nvLight = light
-	nvBrightDone = nil
 end
 local hudScaleCvar = CreateClientConVar("cyber_hud_scale", "1", true, false)
 local paletteCvar = CreateClientConVar("cyber_hud_palette", "default", true, false)
@@ -4265,11 +4286,7 @@ end
 	local ang = ply:EyeAngles()
 	nvLight:SetPos(ply:EyePos() + ang:Forward() * 12)
 	nvLight:SetAngles(ang)
-	local b = math.Clamp(nvBrightCvar:GetFloat(), 0.02, 4)
-	if b ~= nvBrightDone then
-		nvBrightDone = b
-		nvLight:SetBrightness(b)
-	end
+	nvApply(nvLight)
 	if nvLight.Update then nvLight:Update() end
 end)
 hook.Add("RenderScreenspaceEffects", "Cyber_NVG", function()
@@ -4283,12 +4300,13 @@ end
 	-- Тонируем только мир: эффект рисуется до HUD, интерфейс не засвечивается.
 	-- ColorModify не используем — он применяется ко всему кадру вместе с HUD.
 	-- Обычное альфа-смешение: не зависит от BLEND_* (DLib их не видит)
-	local alpha = IsValid(nvLight) and 22 or 38
+	local alpha = math.Clamp(GetConVar("cyber_nv_tint"):GetFloat(), 0, 120)
+	if not IsValid(nvLight) then alpha = alpha + 16 end
 	surface.SetDrawColor(0, 70, 30, alpha)
 	surface.DrawRect(0, 0, ScrW(), ScrH())
 	-- Слабая подсветка кадра: поднимает чёрный, поэтому в темноте видны
 	-- контуры, но свет не превращается в прожектор.
-	local lift = nvCfg.Ambient or 10
+	local lift = math.Clamp(GetConVar("cyber_nv_ambient"):GetFloat(), 0, 120)
 	surface.SetDrawColor(255, 255, 255, lift)
 	surface.DrawRect(0, 0, ScrW(), ScrH())
 end)
