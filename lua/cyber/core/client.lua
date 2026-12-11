@@ -23,7 +23,7 @@ local nvRetry = 0
 -- Яркость ночного видения вынесена в конвар: засветка зависит от карты и
 -- настроек HDR, подбирать удобнее вживую.
 local nvCfg = Cyber.NV or {}
-local nvBrightCvar = CreateClientConVar("cyber_nv_brightness", tostring(nvCfg.Brightness or 1.6), true, false)
+local nvBrightCvar = CreateClientConVar("cyber_nv_brightness", tostring(nvCfg.Brightness or 0.9), true, false)
 local nvBrightDone
 local arcwBarsOff = false
 local arcwMinimalOff = false
@@ -46,8 +46,8 @@ end
 return 
 end
 	light:SetTexture("effects/flashlight001")
-	light:SetFarZ(nvCfg.FarZ or 2200)
-	light:SetFOV(nvCfg.FOV or 110)
+	light:SetFarZ(nvCfg.FarZ or 2600)
+	light:SetFOV(nvCfg.FOV or 120)
 	light:SetBrightness(math.Clamp(nvBrightCvar:GetFloat(), 0.2, 4))
 	light:SetColor(Color(150, 255, 170))
 	light:SetEnableShadows(false)
@@ -4271,6 +4271,11 @@ end
 	-- Обычное альфа-смешение: не зависит от BLEND_* (DLib их не видит)
 	local alpha = IsValid(nvLight) and 22 or 38
 	surface.SetDrawColor(0, 70, 30, alpha)
+	surface.DrawRect(0, 0, ScrW(), ScrH())
+	-- Слабая подсветка кадра: поднимает чёрный, поэтому в темноте видны
+	-- контуры, но свет не превращается в прожектор.
+	local lift = nvCfg.Ambient or 10
+	surface.SetDrawColor(255, 255, 255, lift)
 	surface.DrawRect(0, 0, ScrW(), ScrH())
 end)
 hook.Add("HUDPaint", "Cyber_NVGOverlay", function()
