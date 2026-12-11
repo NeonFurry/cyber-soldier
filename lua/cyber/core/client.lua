@@ -62,7 +62,7 @@ end
 	light:SetTexture("effects/flashlight001")
 	light:SetFarZ(nvCfg.FarZ or 2600)
 	light:SetFOV(nvCfg.FOV or 120)
-	light:SetBrightness(math.Clamp(nvBrightCvar:GetFloat(), 0.2, 4))
+	light:SetBrightness(math.Clamp(nvBrightCvar:GetFloat(), 0.02, 4))
 	light:SetColor(Color(150, 255, 170))
 	light:SetEnableShadows(false)
 	nvLight = light
@@ -4265,7 +4265,7 @@ end
 	local ang = ply:EyeAngles()
 	nvLight:SetPos(ply:EyePos() + ang:Forward() * 12)
 	nvLight:SetAngles(ang)
-	local b = math.Clamp(nvBrightCvar:GetFloat(), 0.2, 4)
+	local b = math.Clamp(nvBrightCvar:GetFloat(), 0.02, 4)
 	if b ~= nvBrightDone then
 		nvBrightDone = b
 		nvLight:SetBrightness(b)
