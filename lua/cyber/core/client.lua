@@ -20,6 +20,11 @@ local bootStart, bootUntil = 0, 0
 local nvOn = false
 local nvLight
 local nvRetry = 0
+-- Яркость ночного видения вынесена в конвар: засветка зависит от карты и
+-- настроек HDR, подбирать удобнее вживую.
+local nvCfg = Cyber.NV or {}
+local nvBrightCvar = CreateClientConVar("cyber_nv_brightness", tostring(nvCfg.Brightness or 1.6), true, false)
+local nvBrightDone
 local arcwBarsOff = false
 local arcwMinimalOff = false
 local function setNV(on)
@@ -41,12 +46,13 @@ end
 return 
 end
 	light:SetTexture("effects/flashlight001")
-	light:SetFarZ(2600)
-	light:SetFOV(110)
-	light:SetBrightness(6)
+	light:SetFarZ(nvCfg.FarZ or 2200)
+	light:SetFOV(nvCfg.FOV or 110)
+	light:SetBrightness(math.Clamp(nvBrightCvar:GetFloat(), 0.2, 4))
 	light:SetColor(Color(150, 255, 170))
 	light:SetEnableShadows(false)
 	nvLight = light
+	nvBrightDone = nil
 end
 local hudScaleCvar = CreateClientConVar("cyber_hud_scale", "1", true, false)
 local paletteCvar = CreateClientConVar("cyber_hud_palette", "default", true, false)
@@ -4245,6 +4251,11 @@ end
 	local ang = ply:EyeAngles()
 	nvLight:SetPos(ply:EyePos() + ang:Forward() * 12)
 	nvLight:SetAngles(ang)
+	local b = math.Clamp(nvBrightCvar:GetFloat(), 0.2, 4)
+	if b ~= nvBrightDone then
+		nvBrightDone = b
+		nvLight:SetBrightness(b)
+	end
 	if nvLight.Update then nvLight:Update() end
 end)
 hook.Add("RenderScreenspaceEffects", "Cyber_NVG", function()
