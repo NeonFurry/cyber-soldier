@@ -587,13 +587,88 @@ concommand.Add("cyber_servo_test", function()
 	ply:EmitSound("cyber/servo_step2.wav", 52, 100, 0.06)
 	end
 end)
--- Шаги раздаёт сервер (PlayerFootstep в core/server.lua): их слышат все игроки,
--- включая владельца. Здесь только гасим штатный шаг, чтобы не было дубля.
+-- Шаги сервоприводов играются на клиенте по фазе анимации: звук попадает в
+-- момент касания стопы, не зависит от пинга и не дублируется сервером.
+-- Штатный шаг гасим для всех кибер-игроков, иначе будет два звука подряд.
 hook.Add("PlayerFootstep", "Cyber_ServoSteps", function(ply)
-	if ply ~= LocalPlayer() or not IsValid(ply) or not isCyber(ply) then
+	if not IsValid(ply) or not isCyber(ply) then
 		return
 	end
 	return true
+end)
+
+local STEP_WAV = "cyber/servo_step2.wav"
+local stepState = {}
+
+local function servoStepPitch(ply)
+	local pitch = 96 + math.Clamp(ply:GetVelocity():Length2D() / 450, 0, 1) * 8
+	local tr = util.TraceLine({
+		start = ply:GetPos() + Vector(0, 0, 8),
+		endpos = ply:GetPos() - Vector(0, 0, 24),
+		mask = MASK_SOLID,
+		filter = ply,
+	})
+	if tr.Hit and tr.HitSurface then
+		local nm = string.lower(tr.HitSurface:GetName() or "")
+		if string.find(nm, "metal") or string.find(nm, "concrete") or string.find(nm, "tile") or string.find(nm, "glass") then
+			return 108
+		elseif string.find(nm, "wood") or string.find(nm, "carpet") or string.find(nm, "cloth") then
+			return 98
+		elseif string.find(nm, "grass") or string.find(nm, "dirt") or string.find(nm, "sand") or string.find(nm, "mud") then
+			return 86
+		end
+	end
+	return pitch
+end
+
+-- Фазы цикла, на которых стопа касается земли; запасной путь — по дистанции,
+-- если анимацию двигает сторонняя библиотека и GetCycle не меняется.
+hook.Add("Think", "Cyber_ServoStepsAnim", function()
+	local now = CurTime()
+	for _, ply in ipairs(player.GetAll()) do
+		if not IsValid(ply) then
+			stepState[ply] = nil
+		else
+			local s = stepState[ply]
+			if not s then
+				s = { seq = -1, cycle = 0, dist = 0, t = now }
+				stepState[ply] = s
+			end
+			local speed = ply:GetVelocity():Length2D()
+			local dt = math.Clamp(now - s.t, 0, 0.1)
+			s.t = now
+			local silent = (ply == LocalPlayer() and stealthOn)
+				or ply:GetNW2Bool("cyber_stealth", false)
+				or ply:GetMoveType() == MOVETYPE_NOCLIP
+			if not (isCyber(ply) and ply:Alive() and ply:IsOnGround() and speed > 20 and not silent) then
+				s.seq = -1
+			else
+				local seq, cyc = ply:GetSequence(), ply:GetCycle()
+				local stepped = false
+				if seq ~= s.seq then
+					s.seq, s.cycle, s.dist = seq, cyc, 0
+				elseif cyc ~= s.cycle then
+					local prev = s.cycle
+					s.cycle, s.dist = cyc, 0
+					for _, ph in ipairs(Cyber.StepPhases or { 0.25, 0.75 }) do
+						if ph >= 1 then
+							if cyc < prev - 0.5 then stepped = true end
+						elseif prev < ph and cyc >= ph then
+							stepped = true
+						end
+					end
+				else
+					s.dist = s.dist + speed * dt
+					if s.dist >= (Cyber.StepLength or 90) then
+						s.dist, stepped = 0, true
+					end
+				end
+				if stepped then
+					ply:EmitSound(STEP_WAV, 70, servoStepPitch(ply), 0.45)
+				end
+			end
+		end
+	end
 end)
 
 -- Гул сервомотора слышит только владелец: он привязан к управлению, не к шагу.

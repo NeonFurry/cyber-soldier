@@ -355,6 +355,8 @@ net.WriteBool(ply.CyberScanOn == true)
 	net.WriteFloat(math.max(0, (ply.CyberEmpCd or 0) - CurTime()))
 	net.WriteBool(ply.CyberStealthOn == true)
 	net.WriteFloat(math.max(0, (ply.CyberStealthCd or 0) - CurTime()))
+	-- клиенту нужно знать стелс всех игроков: по нему он гасит шаги (core/client.lua)
+	ply:SetNW2Bool("cyber_stealth", ply.CyberStealthOn == true)
 	net.Send(ply)
 end
 
@@ -2030,40 +2032,11 @@ hook.Add("EntityTakeDamage", "Cyber_HackedFriendlyFire", function(target, dmg)
 	-- входящий урон по взломанному от дружественного NPC не проходит
 	if vt and npcFriendlyTo(att, vt) then return true end
 end)
--- Сервоприводы: шаг кибер-солдата раздаёт сервер — его слышат все в радиусе,
--- включая владельца. Клиент свою копию шага не играет (см. client.lua), поэтому
--- дубля нет; тон зависит от поверхности под ногами.
-local SERVO_STEP = "cyber/servo_step2.wav"
-
-local function servoStepPitch(ply)
-	local pitch = 96 + math.Clamp(ply:GetVelocity():Length2D() / 450, 0, 1) * 8
-	local tr = util.TraceLine({
-		start = ply:GetPos() + Vector(0, 0, 8),
-		endpos = ply:GetPos() - Vector(0, 0, 24),
-		mask = MASK_SOLID,
-		filter = ply,
-	})
-	if tr.Hit and tr.HitSurface then
-		local nm = string.lower(tr.HitSurface:GetName() or "")
-		if string.find(nm, "metal") or string.find(nm, "concrete") or string.find(nm, "tile") or string.find(nm, "glass") then
-			return 108
-		elseif string.find(nm, "wood") or string.find(nm, "carpet") or string.find(nm, "cloth") then
-			return 98
-		elseif string.find(nm, "grass") or string.find(nm, "dirt") or string.find(nm, "sand") or string.find(nm, "mud") then
-			return 86
-		end
-	end
-	return pitch
-end
-
+-- Шаги сервоприводов играет клиент (core/client.lua) по фазе анимации модели:
+-- серверный EmitSound опаздывал на пинг и шёл не в такт анимации.
+-- Здесь только приглушаем штатный шаг, чтобы не было второго звука.
 hook.Add("PlayerFootstep", "Cyber_ServoSteps", function(ply)
 	if not IsValid(ply) or not ply:GetNW2Bool("cyber_active", false) then return end
-	-- в стелсе и noclip шагов нет: штатный звук всё равно гасим
-	if not (ply.CyberStealthOn or ply:GetMoveType() == MOVETYPE_NOCLIP) then
-		-- Entity:EmitSound: (файл, уровень, тон, громкость). Слышат все в радиусе,
-		-- включая владельца; клиент свою копию шага больше не играет.
-		ply:EmitSound(SERVO_STEP, 70, servoStepPitch(ply), 0.45)
-	end
 	return true
 end)
 
