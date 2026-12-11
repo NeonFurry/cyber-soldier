@@ -25,16 +25,19 @@ local nvRetry = 0
 local nvCfg = Cyber.NV or {}
 local nvBrightCvar = CreateClientConVar("cyber_nv_brightness", tostring(nvCfg.Brightness or 0.9), true, false)
 local nvBrightDone
--- Свет — отдельная сущность, она переживает перезагрузку Lua, поэтому после
--- refresh остаётся висеть там, где игрок стоял. Ищем такие по имени и убираем.
-pcall(function()
-	for _, e in ipairs(ents.FindByClass("projectedtexture")) do
-		if e.GetName and e:GetName() == "cyber_nv_light" then e:Remove() end
-	end
-end)
+-- У ProjectedTexture нет SetName, поэтому «свой» свет по имени не найти.
+-- При перезагрузке Lua сущность остаётся в мире; штатно её гасит ShutDown,
+-- а если скрипт перезагружали в обход него — есть команда cyber_nv_clear.
 hook.Add("ShutDown", "Cyber_NVGOff", function()
 	if IsValid(nvLight) then nvLight:Remove() end
 	nvLight = nil
+end)
+concommand.Add("cyber_nv_clear", function()
+	local n = 0
+	for _, e in ipairs(ents.FindByClass("projectedtexture")) do
+		if IsValid(e) then e:Remove(); n = n + 1 end
+	end
+	print("[cyber] удалено проекционных источников: " .. n)
 end)
 local arcwBarsOff = false
 local arcwMinimalOff = false
@@ -62,7 +65,6 @@ end
 	light:SetBrightness(math.Clamp(nvBrightCvar:GetFloat(), 0.2, 4))
 	light:SetColor(Color(150, 255, 170))
 	light:SetEnableShadows(false)
-	light:SetName("cyber_nv_light")
 	nvLight = light
 	nvBrightDone = nil
 end
