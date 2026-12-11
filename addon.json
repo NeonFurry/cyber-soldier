@@ -1,5 +1,9 @@
 {
 	"title": "Cyber Soldier",
 	"type": "servercontent",
-	"tags": [ "fun", "roleplay" ]
+	"tags": [ "fun", "roleplay" ],
+	"description": "Кибер-солдат для Garry's Mod: батарея, пять способностей, прокачка за чипы, взлом техники и неоновый HUD.",
+	"author": "NeonFurry",
+	"version": "5.0",
+	"ignore": [ ".git/*", "README.md", "LICENSE", "NOTICE.md", "*.txt", "*.py" ]
 }
