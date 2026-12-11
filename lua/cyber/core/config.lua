@@ -28,7 +28,7 @@ Cyber.StepLength = 90
 -- читались контуры и детали, не делая пятно фонаря ярким.
 -- Tint — сила зелёной тонировки. Конвары: cyber_nv_brightness, cyber_nv_fov,
 -- cyber_nv_range, cyber_nv_ambient, cyber_nv_tint; сброс — cyber_nv_reset.
-Cyber.NV = { Brightness = 0.1, Ambient = 0, Tint = 22, FarZ = 8000, FOV = 120 }
+Cyber.NV = { Brightness = 0.1, Ambient = 0, Tint = 22, FarZ = 8000, FOV = 175 }
 
 -- Способности: включаются и выключаются клавишей.
 -- Cooldown — пауза после выключения; Range — дальность скана в юнитах.

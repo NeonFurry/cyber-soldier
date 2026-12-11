@@ -24,7 +24,7 @@ local nvRetry = 0
 -- и настроек HDR, подбирать удобнее вживую.
 local nvCfg = Cyber.NV or {}
 CreateClientConVar("cyber_nv_brightness", tostring(nvCfg.Brightness or 0.1), true, false)
-CreateClientConVar("cyber_nv_fov", tostring(nvCfg.FOV or 120), true, false)
+CreateClientConVar("cyber_nv_fov", tostring(nvCfg.FOV or 175), true, false)
 CreateClientConVar("cyber_nv_range", tostring(nvCfg.FarZ or 8000), true, false)
 CreateClientConVar("cyber_nv_ambient", tostring(nvCfg.Ambient or 0), true, false)
 CreateClientConVar("cyber_nv_tint", tostring(nvCfg.Tint or 22), true, false)
@@ -32,7 +32,7 @@ local nvCache = {}
 
 local function nvApply(light)
 	local b = math.Clamp(GetConVar("cyber_nv_brightness"):GetFloat(), 0.02, 4)
-	local f = math.Clamp(GetConVar("cyber_nv_fov"):GetFloat(), 20, 170)
+	local f = math.Clamp(GetConVar("cyber_nv_fov"):GetFloat(), 20, 179)
 	local r = math.Clamp(GetConVar("cyber_nv_range"):GetFloat(), 200, 12000)
 	if nvCache.b ~= b then light:SetBrightness(b); nvCache.b = b end
 	if nvCache.f ~= f then light:SetFOV(f); nvCache.f = f end
@@ -41,7 +41,7 @@ end
 
 -- Возврат к значениям из config.lua, если ручная подстройка зашла в тупик.
 concommand.Add("cyber_nv_reset", function()
-	local d = { brightness = nvCfg.Brightness or 0.1, fov = nvCfg.FOV or 120,
+	local d = { brightness = nvCfg.Brightness or 0.1, fov = nvCfg.FOV or 175,
 		range = nvCfg.FarZ or 8000, ambient = nvCfg.Ambient or 0, tint = nvCfg.Tint or 22 }
 	for k, v in pairs(d) do
 		RunConsoleCommand("cyber_nv_" .. k, tostring(v))
