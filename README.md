@@ -13,7 +13,7 @@
 
 [![Garry's Mod](https://img.shields.io/badge/Garry's_Mod-13-00f0e1?style=for-the-badge&labelColor=05080d)](https://gmod.facepunch.com/)
 [![Lua](https://img.shields.io/badge/GLua-5.1-ff2d6f?style=for-the-badge&labelColor=05080d)](https://wiki.facepunch.com/gmod/)
-[![Version](https://img.shields.io/badge/version-1.0-8a5cff?style=for-the-badge&labelColor=05080d)](#)
+[![Version](https://img.shields.io/badge/version-5.0-8a5cff?style=for-the-badge&labelColor=05080d)](#)
 [![Lang](https://img.shields.io/badge/язык-RU_%7C_EN-00f0e1?style=for-the-badge&labelColor=05080d)](#)
 
 `энергия` · `способности` · `прокачка` · `взлом` · `неоновый HUD`
@@ -191,6 +191,6 @@ cyber/
 
 <div align="center">
 
-`// ENERGY :: ONLINE` · `// NEON HUD :: READY` · `// CYBER OS v1.0`
+`// ENERGY :: ONLINE` · `// NEON HUD :: READY` · `// CYBER OS v5.0`
 
 </div>
