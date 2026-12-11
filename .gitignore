@@ -1,0 +1,4 @@
+# служебные артефакты, не часть аддона
+servo.mp3.transcript.txt
+sharp-swing.wav.transcript.txt
+lua/autorun/client/*.py
